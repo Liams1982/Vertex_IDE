@@ -25,6 +25,9 @@
 - The IDE copies the `.vform` next to the built EXE on every compile (before, an EXE built into a different folder loaded a stale layout).
 - `vcl.vtx` changed only by these additions; it still works with older compilers.
 
+- Several constants can share one `Const` keyword (`Const A = 1; B = 2;`).
+- New example: `GUI_Fractal_Explorer` (interactive Mandelbrot / Julia viewer on the canvas).
+
 ### Tooling
 - Error messages show the source line, a caret, and hints (missing `;` reported on the right line, lowercase keywords, `:=`, `=` used as assignment).
 - `vertex_build.py` now parses the compiler's `Error in FILE at line N` messages.

@@ -1664,14 +1664,20 @@ static ASTNode *parse_program(Parser *p) {
         }
         else if (p->current->type == TOK_CONST) {
             advance(p);
-            char *name = strdup(p->current->value);
-            advance(p);
-            expect(p, TOK_EQUALS, "'='");
-            ASTNode *val = parse_expression(p);
-            expect(p, TOK_SEMICOLON, "';'");
-            decl = new_node(NODE_CONST_DECL, p->current->line, p->current->filename);
-            decl->data.decl.name = name;
-            decl->data.decl.value = val;
+            /* one Const keyword may introduce several constants */
+            while (p->current->type == TOK_IDENT) {
+                char *name = strdup(p->current->value);
+                advance(p);
+                expect(p, TOK_EQUALS, "'='");
+                ASTNode *val = parse_expression(p);
+                expect(p, TOK_SEMICOLON, "';'");
+                ASTNode *cd = new_node(NODE_CONST_DECL, p->current->line, p->current->filename);
+                cd->data.decl.name = name;
+                cd->data.decl.value = val;
+                if (!head) head = cd; else tail->next = cd;
+                tail = cd;
+            }
+            continue;
         }
         else if (p->current->type == TOK_TYPE) {
             advance(p);
@@ -1880,14 +1886,20 @@ static ASTNode *parse_program(Parser *p) {
         }
         else if (p->current->type == TOK_CONST) {
             advance(p);
-            char *name = strdup(p->current->value);
-            advance(p);
-            expect(p, TOK_EQUALS, "'='");
-            ASTNode *val = parse_expression(p);
-            expect(p, TOK_SEMICOLON, "';'");
-            decl = new_node(NODE_CONST_DECL, p->current->line, p->current->filename);
-            decl->data.decl.name = name;
-            decl->data.decl.value = val;
+            /* one Const keyword may introduce several constants */
+            while (p->current->type == TOK_IDENT) {
+                char *name = strdup(p->current->value);
+                advance(p);
+                expect(p, TOK_EQUALS, "'='");
+                ASTNode *val = parse_expression(p);
+                expect(p, TOK_SEMICOLON, "';'");
+                ASTNode *cd = new_node(NODE_CONST_DECL, p->current->line, p->current->filename);
+                cd->data.decl.name = name;
+                cd->data.decl.value = val;
+                if (!head) head = cd; else tail->next = cd;
+                tail = cd;
+            }
+            continue;
         }
         else if (p->current->type == TOK_TYPE) {
             advance(p);

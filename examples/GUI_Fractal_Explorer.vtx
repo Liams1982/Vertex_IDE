@@ -1,0 +1,414 @@
+{----------------------------------------------------------------------------}
+{ Vertex Fractal Explorer                                                    }
+{                                                                            }
+{ An interactive Mandelbrot / Julia set viewer drawn pixel by pixel on the    }
+{ Vertex canvas.                                                             }
+{                                                                            }
+{   Left click   zoom in on the point        Right click  zoom out           }
+{   J            Julia set for the point under the mouse (press again: back) }
+{   C            next color palette           R  reset      D  tour           }
+{   Up / Down    more / less detail           Space  redraw                  }
+{                                                                            }
+{ The picture is rendered progressively: a coarse preview first, then two    }
+{ sharper passes, so zooming always feels immediate.                         }
+{----------------------------------------------------------------------------}
+Import "vcl.vtx";
+
+{$FORM "GUI_Fractal_Explorer.vform"}  { layout resource — edit in Form Designer }
+Const
+  CanvW = 640;
+Const
+  CanvH = 480;
+
+Var
+  bar: HWND;
+  { view }
+  cenX: Real;
+  cenY: Real;
+  scale: Real;
+  zoomSteps: Integer;
+  baseIter: Integer;
+  maxIter: Integer;
+  palette: Integer;
+  { Julia mode }
+  juliaMode: Integer;
+  juliaX: Real;
+  juliaY: Real;
+  savedX: Real;
+  savedY: Real;
+  savedScale: Real;
+  savedZoom: Integer;
+  { rendering state }
+  pass: Integer;
+  row: Integer;
+  rendering: Integer;
+  lastColor: Integer;
+  { mouse / status }
+  mouseX: Integer;
+  mouseY: Integer;
+  statusDirty: Integer;
+  demoIdx: Integer;
+
+{--- FX CORE BEGIN ---}
+{ Escape-time iteration. Returns a smooth iteration value, or -1.0 when the
+  point never escapes (inside the set). }
+Func FxIterate(zx0: Real; zy0: Real; cx: Real; cy: Real): Real;
+Var
+  zx: Real;
+  zy: Real;
+  zx2: Real;
+  zy2: Real;
+  mu: Real;
+  n: Integer;
+Run
+  zx <- zx0;
+  zy <- zy0;
+  zx2 <- zx * zx;
+  zy2 <- zy * zy;
+  n <- 0;
+  While (zx2 + zy2 < 256.0) And (n < maxIter) Do
+  Run
+    zy <- 2.0 * zx * zy + cy;
+    zx <- zx2 - zy2 + cx;
+    zx2 <- zx * zx;
+    zy2 <- zy * zy;
+    n <- n + 1;
+  Stop;
+  If n >= maxIter Then
+    FxIterate <- -1.0
+  Else
+  Run
+    mu <- 0.0;
+    Asm "mu = (double)n + 1.0 - log(log(zx2 + zy2) * 0.5) / 0.6931471805599453;";
+    FxIterate <- mu;
+  Stop;
+Stop;
+
+{ Value for one point of the plane (skips the big bulbs of the Mandelbrot set). }
+Func FxPixelValue(px: Real; py: Real): Real;
+Var
+  q: Real;
+Run
+  If juliaMode = 1 Then
+    FxPixelValue <- FxIterate(px, py, juliaX, juliaY)
+  Else
+  Run
+    q <- (px - 0.25) * (px - 0.25) + py * py;
+    If (q * (q + (px - 0.25)) < 0.25 * py * py) Or ((px + 1.0) * (px + 1.0) + py * py < 0.0625) Then
+      FxPixelValue <- -1.0
+    Else
+      FxPixelValue <- FxIterate(0.0, 0.0, px, py);
+  Stop;
+Stop;
+
+{ Four smooth palettes built from cosine waves. }
+Func FxPaletteColor(t: Real; mode: Integer): Integer;
+Var
+  r: Integer;
+  g: Integer;
+  b: Integer;
+Run
+  r <- 0;
+  g <- 0;
+  b <- 0;
+  If mode = 0 Then
+    Asm "{ r = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.040+0.00)))); g = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.040+0.33)))); b = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.040+0.67)))); }";
+  If mode = 1 Then
+    Asm "{ double u = fmod(t * 0.018, 1.0); if (u < 0.0) u += 1.0; u = (u < 0.5) ? u * 2.0 : 2.0 - 2.0 * u; double a = u * 3.0; r = (int)(255.0 * (a > 1.0 ? 1.0 : a)); g = (int)(255.0 * (a < 1.0 ? 0.0 : (a > 2.0 ? 1.0 : a - 1.0))); b = (int)(255.0 * (a < 2.0 ? 0.0 : a - 2.0)); }";
+  If mode = 2 Then
+    Asm "{ r = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.030+0.55)))); g = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.030+0.65)))); b = (int)(255.0*(0.75+0.25*cos(6.2831853*(t*0.030+0.80)))); }";
+  If mode = 3 Then
+    Asm "{ r = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.050+0.80)))); g = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.050*1.0+0.90)))); b = (int)(255.0*(0.5+0.5*cos(6.2831853*(t*0.025+0.30)))); }";
+  If r > 255 Then r <- 255;
+  If g > 255 Then g <- 255;
+  If b > 255 Then b <- 255;
+  If r < 0 Then r <- 0;
+  If g < 0 Then g <- 0;
+  If b < 0 Then b <- 0;
+  FxPaletteColor <- ColorRGB(r, g, b);
+Stop;
+{--- FX CORE END ---}
+
+{ number -> text with plenty of digits (deep zooms need them) }
+Func FxNum(v: Real): String;
+Var
+  s: String;
+Run
+  s <- "";
+  Asm "{ char b[64]; snprintf(b, sizeof(b), \"%.10g\", v); s = b; }";
+  FxNum <- s;
+Stop;
+
+Func FxZoom(): Real;
+Var
+  z: Real;
+Run
+  z <- 1.0;
+  Asm "z = pow(2.5, (double)zoomSteps);";
+  FxZoom <- z;
+Stop;
+
+Proc FxStartRender();
+Run
+  pass <- 0;
+  row <- 0;
+  rendering <- 1;
+  maxIter <- baseIter + zoomSteps * 40;
+  If maxIter < 40 Then maxIter <- 40;
+  statusDirty <- 1;
+Stop;
+
+Proc FxSetView(x: Real; y: Real; steps: Integer);
+Var
+  k: Integer;
+Run
+  cenX <- x;
+  cenY <- y;
+  scale <- 3.5 / CanvW;
+  zoomSteps <- steps;
+  For k <- 1 To steps Do
+    scale <- scale / 2.5;
+  FxStartRender();
+Stop;
+
+Proc FxResetView();
+Run
+  juliaMode <- 0;
+  FxSetView(-0.5, 0.0, 0);
+Stop;
+
+{ a short tour of beautiful places }
+Proc FxNextDemo();
+Run
+  juliaMode <- 0;
+  demoIdx <- demoIdx + 1;
+  If demoIdx > 3 Then demoIdx <- 1;
+  If demoIdx = 1 Then FxSetView(-0.743643887037151, 0.131825904205330, 11);
+  If demoIdx = 2 Then FxSetView(-1.25066, 0.02012, 9);
+  If demoIdx = 3 Then FxSetView(0.28693186889504513, 0.014286693904085048, 13);
+Stop;
+
+Proc FxToggleJulia();
+Run
+  If juliaMode = 0 Then
+  Run
+    juliaX <- cenX + (mouseX - CanvW * 0.5) * scale;
+    juliaY <- cenY + (mouseY - CanvH * 0.5) * scale;
+    savedX <- cenX;
+    savedY <- cenY;
+    savedScale <- scale;
+    savedZoom <- zoomSteps;
+    juliaMode <- 1;
+    FxSetView(0.0, 0.0, 0);
+  Stop
+  Else
+  Run
+    juliaMode <- 0;
+    cenX <- savedX;
+    cenY <- savedY;
+    scale <- savedScale;
+    zoomSteps <- savedZoom;
+    FxStartRender();
+  Stop;
+Stop;
+
+Proc FxOverlay();
+Run
+  CanvasBegin(0);
+  SetBrushColor(ColorRGB(8, 10, 24));
+  CanvasFillRect(8, 8, 330, 66);
+  SetPenColor(ColorRGB(255, 255, 255));
+  CanvasTextOut(16, 12, "VERTEX FRACTAL EXPLORER");
+  SetPenColor(ColorRGB(170, 190, 230));
+  CanvasTextOut(16, 30, "Left click: zoom in    Right click: zoom out");
+  CanvasTextOut(16, 46, "C palette   J julia   D tour   R reset   Up/Down detail");
+  CanvasEnd();
+Stop;
+
+Proc FxUpdateStatus();
+Var
+  px: Real;
+  py: Real;
+  s: String;
+  pct: Integer;
+Run
+  px <- cenX + (mouseX - CanvW * 0.5) * scale;
+  py <- cenY + (mouseY - CanvH * 0.5) * scale;
+  If juliaMode = 1 Then
+    s <- "JULIA c=" + FxNum(juliaX) + "," + FxNum(juliaY)
+  Else
+    s <- "MANDELBROT";
+  s <- s + "   zoom " + FxNum(FxZoom()) + "x   iter " + IntToStr(maxIter);
+  s <- s + "   at " + FxNum(px) + " , " + FxNum(py);
+  If rendering = 1 Then
+  Run
+    pct <- (pass * 100 + (row * 100) Div CanvH) Div 3;
+    s <- s + "   [rendering " + IntToStr(pct) + "%]";
+  Stop;
+  SetText(bar, s);
+  statusDirty <- 0;
+Stop;
+
+{ Draw `count` more rows of the current pass. Pass 0 uses 16x16 blocks, pass 1 4x4, pass 2 single pixels. }
+Proc FxRenderRows(count: Integer);
+Var
+  blk: Integer;
+  k: Integer;
+  x: Integer;
+  y: Integer;
+  px: Real;
+  py: Real;
+  mu: Real;
+  col: Integer;
+Run
+  If pass = 0 Then
+    blk <- 16
+  Else If pass = 1 Then
+    blk <- 4
+  Else
+    blk <- 1;
+
+  lastColor <- -1;
+  CanvasBegin(0);
+  For k <- 1 To count Do
+  Run
+    y <- row;
+    If y < CanvH Then
+    Run
+      py <- cenY + (y + blk * 0.5 - CanvH * 0.5) * scale;
+      x <- 0;
+      While x < CanvW Do
+      Run
+        px <- cenX + (x + blk * 0.5 - CanvW * 0.5) * scale;
+        mu <- FxPixelValue(px, py);
+        If mu < 0.0 Then
+          col <- ColorRGB(0, 0, 0)
+        Else
+          col <- FxPaletteColor(mu, palette);
+        If col <> lastColor Then
+        Run
+          SetBrushColor(col);
+          lastColor <- col;
+        Stop;
+        CanvasFillRect(x, y, x + blk, y + blk);
+        x <- x + blk;
+      Stop;
+      row <- row + blk;
+    Stop;
+  Stop;
+  CanvasEnd();
+
+  If row >= CanvH Then
+  Run
+    pass <- pass + 1;
+    row <- 0;
+    If pass >= 3 Then
+    Run
+      rendering <- 0;
+      FxOverlay();
+    Stop;
+    statusDirty <- 1;
+  Stop;
+Stop;
+
+Proc FxOnTick(hCtrl: HWND);
+Run
+  If rendering = 1 Then
+  Run
+    If pass = 0 Then
+      FxRenderRows(100)
+    Else If pass = 1 Then
+      FxRenderRows(24)
+    Else
+      FxRenderRows(3);
+  Stop;
+  If statusDirty = 1 Then FxUpdateStatus();
+Stop;
+
+Proc FxOnDown(h: HWND; x: Integer; y: Integer; button: Integer);
+Var
+  nx: Real;
+  ny: Real;
+Run
+  If y < CanvH Then
+  Run
+    nx <- cenX + (x - CanvW * 0.5) * scale;
+    ny <- cenY + (y - CanvH * 0.5) * scale;
+    If button = 1 Then
+    Run
+      If zoomSteps < 24 Then
+      Run
+        cenX <- nx;
+        cenY <- ny;
+        scale <- scale / 2.5;
+        zoomSteps <- zoomSteps + 1;
+        FxStartRender();
+      Stop;
+    Stop;
+    If button = 2 Then
+    Run
+      If zoomSteps > 0 Then
+      Run
+        scale <- scale * 2.5;
+        zoomSteps <- zoomSteps - 1;
+        FxStartRender();
+      Stop;
+    Stop;
+  Stop;
+Stop;
+
+Proc FxOnMove(h: HWND; x: Integer; y: Integer; button: Integer);
+Run
+  mouseX <- x;
+  mouseY <- y;
+  statusDirty <- 1;
+Stop;
+
+Proc FxOnKey(h: HWND; key: Integer);
+Run
+  If key = 67 Then
+  Run
+    palette <- (palette + 1) Mod 4;
+    FxStartRender();
+  Stop;
+  If key = 82 Then FxResetView();
+  If key = 74 Then FxToggleJulia();
+  If key = 68 Then FxNextDemo();
+  If key = 32 Then FxStartRender();
+  If key = 38 Then
+  Run
+    baseIter <- baseIter + 40;
+    FxStartRender();
+  Stop;
+  If key = 40 Then
+  Run
+    If baseIter > 60 Then baseIter <- baseIter - 40;
+    FxStartRender();
+  Stop;
+Stop;
+
+Enter FractalExplorer;
+Run
+  baseIter <- 120;
+  palette <- 0;
+  juliaMode <- 0;
+  demoIdx <- 0;
+  mouseX <- CanvW Div 2;
+  mouseY <- CanvH Div 2;
+
+  Window(CanvW, CanvH + 22, 80, 40);
+  SetWindowTitle("Vertex Fractal Explorer");
+  SetFormColor(ColorRGB(0, 0, 0));
+  bar <- StatusBar(MainWindow, 22);
+
+  OnMouseDown(@FxOnDown);
+  OnMouseMove(@FxOnMove);
+  OnKeyDown(@FxOnKey);
+  OnTimer(@FxOnTick);
+
+  FxResetView();
+  StartTimer(15);
+  ApplyVForm("GUI_Fractal_Explorer.vform");
+  RunApp();
+Stop
+Exit.

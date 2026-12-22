@@ -1,0 +1,40 @@
+{
+  "format": "VertexForm",
+  "version": 2,
+  "unit": "GUI_Fractal_Explorer",
+  "width": 905,
+  "height": 685,
+  "left": 120,
+  "top": 100,
+  "form": {
+    "name": "Vertex Fractal Explorer",
+    "caption": "Vertex Fractal Explorer",
+    "left": 120,
+    "top": 100,
+    "width": 905,
+    "height": 685,
+    "client_width": 905,
+    "client_height": 685,
+    "color": "#000000",
+    "color_rgb": [
+      0,
+      0,
+      0
+    ]
+  },
+  "controls": [
+    {
+      "name": "bar",
+      "type": "statusbar",
+      "left": 1,
+      "top": 663,
+      "width": 480,
+      "height": 22,
+      "caption": "Ready",
+      "color": "",
+      "text_color": "",
+      "enabled": true,
+      "visible": true
+    }
+  ]
+}

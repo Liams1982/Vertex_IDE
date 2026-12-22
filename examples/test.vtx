@@ -1,5 +1,4 @@
 Import "vcl.vtx";
-{$FORM "test.vform"}  { layout resource — edit in Form Designer }
 Var
 hLabel: HWND;
 hEdit: HWND;
@@ -19,7 +18,6 @@ SetText(hEdit, "Type something...");
 hBtn <- Button(MainWindow, 120, 36, 120, 100);
 SetText(hBtn, "OK");
 OnClick(@OnBtn);
-ApplyVForm("test.vform");
 RunApp();
 Stop
 Exit.
