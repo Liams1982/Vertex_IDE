@@ -1,0 +1,86 @@
+{----------------------------------------------------------------------}
+{ Vertex OOP demo: inheritance, virtual methods, properties            }
+{----------------------------------------------------------------------}
+Import "console.vtx";
+
+Type
+  TShape = Class
+  Public
+    Name: String;
+    Constructor Create(n: String);
+    Virtual Func Area: Real; Abstract;          { every shape must supply Area }
+    Virtual Func Describe: String;
+  End;
+
+  TRect = Class(TShape)
+  Public
+    W: Real;
+    H: Real;
+    Constructor Create(w: Real; h: Real);
+    Func Area: Real; Override;
+  End;
+
+  TCircle = Class(TShape)
+  Private
+    R: Real;                                    { not visible outside the class }
+  Public
+    Constructor Create(radius: Real);
+    Func Area: Real; Override;
+    Property Radius: Real read R write R;       { property backed by a field }
+  End;
+
+Constructor TShape.Create(n: String);
+Run
+  Name <- n;
+Stop;
+
+Func TShape.Describe: String;
+Run
+  Describe <- Name + " with area " + FloatToStr(Area());
+Stop;
+
+Constructor TRect.Create(w: Real; h: Real);
+Run
+  Inherited Create("Rectangle");                { call the base constructor }
+  Self^.W <- w;
+  Self^.H <- h;
+Stop;
+
+Func TRect.Area: Real;
+Run
+  Area <- W * H;
+Stop;
+
+Constructor TCircle.Create(radius: Real);
+Run
+  Inherited Create("Circle");
+  R <- radius;
+Stop;
+
+Func TCircle.Area: Real;
+Run
+  Area <- 3.14159265 * R * R;
+Stop;
+
+Var
+  shapes: Array[0..1] Of ^TShape;
+  c: ^TCircle;
+  i: Integer;
+
+Enter OopInheritance;
+Run
+  shapes[0] <- New(TRect, 3.0, 4.0);
+  shapes[1] <- New(TCircle, 2.0);
+
+  For i <- 0 To 1 Do
+    Print(shapes[i]^.Describe());                { virtual call: right Area() each time }
+
+  c <- New(TCircle, 1.0);
+  c^.Radius <- 5.0;                              { property write }
+  Print("Radius is now ", c^.Radius, ", area ", c^.Area());
+
+  Dispose(c);
+  For i <- 0 To 1 Do
+    Dispose(shapes[i]);
+Stop
+Exit.

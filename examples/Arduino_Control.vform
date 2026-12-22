@@ -1,0 +1,278 @@
+{
+  "format": "VertexForm",
+  "version": 2,
+  "unit": "Arduino_Control",
+  "width": 395,
+  "height": 420,
+  "left": 100,
+  "top": 80,
+  "form": {
+    "name": "Vertex \u00b7 Arduino LED Control",
+    "caption": "Vertex \u00b7 Arduino LED Control",
+    "left": 100,
+    "top": 80,
+    "width": 395,
+    "height": 420,
+    "client_width": 395,
+    "client_height": 420,
+    "color": "#ecf0f5",
+    "color_rgb": [
+      236,
+      240,
+      245
+    ]
+  },
+  "controls": [
+    {
+      "name": "hLblPort",
+      "type": "label",
+      "left": 16,
+      "top": 16,
+      "width": 36,
+      "height": 20,
+      "caption": "Port",
+      "color": "",
+      "text_color": "#3c4655",
+      "enabled": true,
+      "visible": true,
+      "text_color_rgb": [
+        60,
+        70,
+        85
+      ]
+    },
+    {
+      "name": "hEditPort",
+      "type": "edit",
+      "left": 52,
+      "top": 12,
+      "width": 88,
+      "height": 26,
+      "caption": "COM3",
+      "color": "#ffffff",
+      "text_color": "#14141e",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        255,
+        255,
+        255
+      ],
+      "text_color_rgb": [
+        20,
+        20,
+        30
+      ]
+    },
+    {
+      "name": "hLblBaud",
+      "type": "label",
+      "left": 150,
+      "top": 16,
+      "width": 40,
+      "height": 20,
+      "caption": "Baud",
+      "color": "",
+      "text_color": "#3c4655",
+      "enabled": true,
+      "visible": true,
+      "text_color_rgb": [
+        60,
+        70,
+        85
+      ]
+    },
+    {
+      "name": "hEditBaud",
+      "type": "edit",
+      "left": 190,
+      "top": 12,
+      "width": 64,
+      "height": 26,
+      "caption": "9600",
+      "color": "#ffffff",
+      "text_color": "#14141e",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        255,
+        255,
+        255
+      ],
+      "text_color_rgb": [
+        20,
+        20,
+        30
+      ]
+    },
+    {
+      "name": "hBtnOpen",
+      "type": "button",
+      "left": 270,
+      "top": 10,
+      "width": 88,
+      "height": 28,
+      "caption": "Open",
+      "color": "#2e8b57",
+      "text_color": "#ffffff",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        46,
+        139,
+        87
+      ],
+      "text_color_rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "hBtnOn",
+      "type": "button",
+      "left": 16,
+      "top": 52,
+      "width": 170,
+      "height": 40,
+      "caption": "LED ON",
+      "color": "#228b50",
+      "text_color": "#ffffff",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        34,
+        139,
+        80
+      ],
+      "text_color_rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "hBtnOff",
+      "type": "button",
+      "left": 200,
+      "top": 52,
+      "width": 170,
+      "height": 40,
+      "caption": "LED OFF",
+      "color": "#be2d2d",
+      "text_color": "#ffffff",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        190,
+        45,
+        45
+      ],
+      "text_color_rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "hLblCmd",
+      "type": "label",
+      "left": 16,
+      "top": 104,
+      "width": 70,
+      "height": 18,
+      "caption": "Command",
+      "color": "",
+      "text_color": "#3c4655",
+      "enabled": true,
+      "visible": true,
+      "text_color_rgb": [
+        60,
+        70,
+        85
+      ]
+    },
+    {
+      "name": "hEditSend",
+      "type": "edit",
+      "left": 16,
+      "top": 124,
+      "width": 250,
+      "height": 28,
+      "caption": "LEDON",
+      "color": "#ffffff",
+      "text_color": "#14141e",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        255,
+        255,
+        255
+      ],
+      "text_color_rgb": [
+        20,
+        20,
+        30
+      ]
+    },
+    {
+      "name": "hBtnSend",
+      "type": "button",
+      "left": 280,
+      "top": 124,
+      "width": 100,
+      "height": 28,
+      "caption": "Send",
+      "color": "#376eb4",
+      "text_color": "#ffffff",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        55,
+        110,
+        180
+      ],
+      "text_color_rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "hLog",
+      "type": "memo",
+      "left": 16,
+      "top": 168,
+      "width": 364,
+      "height": 211,
+      "caption": "Ready \u2014 set Port/Baud, then Open.",
+      "color": "#161b22",
+      "text_color": "#7ee787",
+      "enabled": true,
+      "visible": true,
+      "color_rgb": [
+        22,
+        27,
+        34
+      ],
+      "text_color_rgb": [
+        126,
+        231,
+        135
+      ]
+    },
+    {
+      "name": "hStatus",
+      "type": "statusbar",
+      "left": 0,
+      "top": 391,
+      "width": 279,
+      "height": 24,
+      "caption": "Disconnected",
+      "color": "",
+      "text_color": "",
+      "enabled": true,
+      "visible": true
+    }
+  ]
+}

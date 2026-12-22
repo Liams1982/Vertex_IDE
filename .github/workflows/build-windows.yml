@@ -1,0 +1,32 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --upgrade pip pyinstaller pillow
+      - run: python -m PyInstaller --noconfirm --clean VertexIDE.spec
+      - name: Assemble release folder
+        shell: pwsh
+        run: |
+          $rel = "release/Vertex_IDE"
+          New-Item -ItemType Directory -Force $rel | Out-Null
+          Copy-Item dist/VertexIDE.exe $rel
+          foreach ($f in "vertexc.exe","vcl.vtx","documentation.pdf","README.md","LICENSE","logo.jpg","icone.ico","icone.png") {
+            if (Test-Path $f) { Copy-Item $f $rel }
+          }
+          Copy-Item examples "$rel/examples" -Recurse
+          Remove-Item "$rel/examples/*.o","$rel/examples/output.cpp" -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vertex_IDE
+          path: release/Vertex_IDE

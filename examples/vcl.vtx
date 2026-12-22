@@ -1058,7 +1058,8 @@ Stop;
 { ApplyVForm — load layout from .vform (Delphi-style .dfm JSON) at runtime     }
 { Call after all controls are created, before RunApp:                         }
 {   ApplyVForm("Calculator.vform");                                           }
-{ Matches child windows of MainWindow by creation order to controls[].        }
+{ Matches child windows of MainWindow to controls[]; controls that are in the }
+{ .vform but were not created by your code are created for you.              }
 {----------------------------------------------------------------------------}
 Proc ApplyVForm(path: String);
 Run
@@ -1234,9 +1235,39 @@ Run
           used[i]=1; return kids[i];
         }
       }
-      /* 3) any free child */
+      /* 3) types VCL can create are never matched to an unrelated control: they get created below */
+      {
+        std::string lt = ctype;
+        for (auto& c: lt) c = (char)tolower((unsigned char)c);
+        if (lt == \"button\" || lt == \"edit\" || lt == \"label\" || lt == \"memo\" || lt == \"checkbox\" ||
+            lt == \"radio\" || lt == \"listbox\" || lt == \"combobox\" || lt == \"combo\" || lt == \"groupbox\" ||
+            lt == \"panel\" || lt == \"hyperterm\" || lt == \"sevenseg\" || lt == \"statusbar\") return NULL;
+      }
+      /* 4) any free child (unknown control types only) */
       for (int i=0;i<nk;i++) if (!used[i]) { used[i]=1; return kids[i]; }
       return NULL;
+    };
+
+    /* create a control that exists in the .vform but was not created by the program */
+    auto createCtrl = [&](const std::string& ct, int w, int hh, int x, int y) -> HWND {
+      std::string t = ct;
+      for (auto& c: t) c = (char)tolower((unsigned char)c);
+      if (w <= 0) w = 100;
+      if (hh <= 0) hh = 24;
+      if (t == \"button\")    return Button(0, w, hh, x, y);
+      if (t == \"edit\")      return Edit(0, w, hh, x, y);
+      if (t == \"label\")     return Label(0, w, hh, x, y);
+      if (t == \"memo\")      return Memo(0, w, hh, x, y);
+      if (t == \"checkbox\")  return CheckBox(0, w, hh, x, y);
+      if (t == \"radio\")     return Radio(0, w, hh, x, y);
+      if (t == \"listbox\")   return ListBox(0, w, hh, x, y);
+      if (t == \"combobox\" || t == \"combo\") return ComboBox(0, w, hh, x, y);
+      if (t == \"groupbox\")  return GroupBox(0, w, hh, x, y);
+      if (t == \"panel\")     return Panel(0, w, hh, x, y);
+      if (t == \"hyperterm\") return HyperTerm(0, w, hh, x, y);
+      if (t == \"sevenseg\")  return SevenSeg(0, w, hh, x, y);
+      if (t == \"statusbar\") return StatusBar(0, hh);
+      return (HWND)0;
     };
 
     /* ---- controls[] ---- */
@@ -1265,7 +1296,9 @@ Run
       int crgb = parseHexColor(findKeyStr(blk, \"color\"));
 
       HWND h = findChild(ctype, caption);
+      if (!h) h = createCtrl(ctype, width, height, left, top);
       if (!h) continue;
+      if (!name.empty()) SetPropA(h, \"VtxName\", (HANDLE)strdup(name.c_str()));
       if (width > 0 && height > 0)
         MoveWindow(h, left, top, width, height, TRUE);
       if (!caption.empty())
@@ -1276,5 +1309,20 @@ Run
     UpdateWindow(MainWindow);
   }";
   Stop;
+Stop;
+
+{----------------------------------------------------------------------------}
+{ FindControl — handle of a control by the Name it has in the Form Designer.  }
+{ Works for controls created by your code AND for controls that ApplyVForm    }
+{ created from the .vform file. Call it after ApplyVForm:                     }
+{   hNew <- FindControl("Button1");  SetText(hNew, "Hello");                  }
+{----------------------------------------------------------------------------}
+Func FindControl(name: String): HWND;
+Var
+  found: HWND;
+Run
+  found <- 0;
+  Asm "{ std::string nm = name; HWND c = GetWindow(MainWindow, GW_CHILD); while (c) { const char* p = (const char*)GetPropA(c, \"VtxName\"); if (p && nm == p) { found = c; break; } c = GetWindow(c, GW_HWNDNEXT); } }";
+  FindControl <- found;
 Stop;
 

@@ -1,0 +1,17 @@
+{ Libraries are units: names can be qualified, so Console and Math can be used together. }
+Import "console.vtx";
+Import "math.vtx";
+
+Var
+  x: Real;
+
+Enter UnitsDemo;
+Run
+  x <- Math.Sqrt(2.0);
+  Print("Math.Sqrt(2)      = ", x);
+  Print("Math.Pi()         = ", Math.Pi());
+  Print("Console.Max(3, 8) = ", Console.Max(3, 8));
+  Print("Math.Min(2.5,1.5) = ", Math.Min(2.5, 1.5));
+  Print(Upper("unqualified names still work when they are not ambiguous"));
+Stop
+Exit.

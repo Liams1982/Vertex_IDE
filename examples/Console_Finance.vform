@@ -1,0 +1,21 @@
+{
+  "format": "VertexForm",
+  "version": 2,
+  "unit": "Console_Finance",
+  "width": 480,
+  "height": 320,
+  "left": 120,
+  "top": 100,
+  "form": {
+    "name": "Form1",
+    "caption": "Form1",
+    "left": 120,
+    "top": 100,
+    "width": 480,
+    "height": 320,
+    "client_width": 480,
+    "client_height": 320,
+    "color": ""
+  },
+  "controls": []
+}

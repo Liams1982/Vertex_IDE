@@ -1,0 +1,61 @@
+{
+  "format": "VertexForm",
+  "version": 2,
+  "unit": "Form1",
+  "width": 360,
+  "height": 180,
+  "left": 120,
+  "top": 120,
+  "form": {
+    "name": "Vertex App",
+    "caption": "Vertex App",
+    "left": 120,
+    "top": 120,
+    "width": 360,
+    "height": 180,
+    "client_width": 360,
+    "client_height": 180,
+    "color": ""
+  },
+  "controls": [
+    {
+      "name": "hLabel",
+      "type": "label",
+      "left": 30,
+      "top": 20,
+      "width": 280,
+      "height": 20,
+      "caption": "Name:",
+      "color": "",
+      "text_color": "",
+      "enabled": true,
+      "visible": true
+    },
+    {
+      "name": "hEdit",
+      "type": "edit",
+      "left": 30,
+      "top": 50,
+      "width": 220,
+      "height": 28,
+      "caption": "Type something...",
+      "color": "",
+      "text_color": "",
+      "enabled": true,
+      "visible": true
+    },
+    {
+      "name": "hBtn",
+      "type": "button",
+      "left": 120,
+      "top": 100,
+      "width": 120,
+      "height": 36,
+      "caption": "OK",
+      "color": "",
+      "text_color": "",
+      "enabled": true,
+      "visible": true
+    }
+  ]
+}

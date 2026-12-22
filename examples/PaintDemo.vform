@@ -2,8 +2,8 @@
   "format": "VertexForm",
   "version": 2,
   "unit": "PaintDemo",
-  "width": 480,
-  "height": 440,
+  "width": 218,
+  "height": 278,
   "left": 120,
   "top": 100,
   "form": {
@@ -11,10 +11,10 @@
     "caption": "Vertex Paint Demo",
     "left": 120,
     "top": 100,
-    "width": 480,
-    "height": 440,
-    "client_width": 480,
-    "client_height": 440,
+    "width": 218,
+    "height": 278,
+    "client_width": 218,
+    "client_height": 278,
     "color": "#ffffff",
     "color_rgb": [
       255,
@@ -22,19 +22,5 @@
       255
     ]
   },
-  "controls": [
-    {
-      "name": "hClear",
-      "type": "button",
-      "left": 10,
-      "top": 10,
-      "width": 110,
-      "height": 28,
-      "caption": "Clear / Demo",
-      "color": "",
-      "text_color": "",
-      "enabled": true,
-      "visible": true
-    }
-  ]
+  "controls": []
 }

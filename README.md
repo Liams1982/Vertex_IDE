@@ -326,3 +326,14 @@ LinkedIn: https://www.linkedin.com/in/smaillotmani
 Credits
 
 Built as a personal language and tooling project by Smail Lotmani, with assistance from free AI tools for implementation, debugging, and documentation.
+
+---
+
+## Building the EXE
+
+Run `build_exe.bat` (needs Python 3.10+). It installs PyInstaller + Pillow, builds `VertexIDE.exe` from `IDE.py` and assembles `release\Vertex_IDE\` with the compiler, VCL, docs and examples.
+The included GitHub Actions workflow (`.github/workflows/build-windows.yml`) does the same in the cloud: Actions -> Build Windows EXE -> Run workflow.
+
+---
+
+See CHANGELOG.md for what is new in vertexc 1.3 (inheritance, properties, units, typed Input).

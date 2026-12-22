@@ -40,12 +40,12 @@ def run_cmd(cmd, cwd=None, env=None):
 def parse_vertexc_errors(text):
     errors = []
     for line in text.splitlines():
-        m = re.search(r'Error at line (\d+):\s*(.+?)(?:\s+\(found (.+)\))?$', line, re.I)
+        m = re.search(r'Error(?: in (.+?))? at line (\d+):\s*(.+?)(?:\s+\(found (.+)\))?$', line, re.I)
         if m:
-            msg = m.group(2).strip()
-            if m.group(3):
-                msg += f" (found '{m.group(3)}')"
-            errors.append({"stage": "vertexc", "line": int(m.group(1)), "file": None,
+            msg = m.group(3).strip()
+            if m.group(4):
+                msg += f" (found '{m.group(4)}')"
+            errors.append({"stage": "vertexc", "line": int(m.group(2)), "file": m.group(1),
                            "message": msg, "raw_line": line.strip()})
     return errors
 

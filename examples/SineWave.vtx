@@ -4,6 +4,7 @@
 Import "vcl.vtx";
 Import "math.vtx";
 
+{$FORM "SineWave.vform"}  { layout resource — edit in Form Designer }
 Enter SineWave;
 
 Var
@@ -81,6 +82,7 @@ Run
   hDraw <- Button(MainWindow, 100, 30, 10, 10);
   SetText(hDraw, "Draw");
   OnClick(@OnBtn);
+  ApplyVForm("SineWave.vform");
   RunApp();
 Stop
 Exit.

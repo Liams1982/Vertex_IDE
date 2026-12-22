@@ -3,6 +3,7 @@
 { Works with current vertexc code generation                                  }
 {-----------------------------------------------------------------------------}
 
+{$FORM "CarsDemo.vform"}  { layout resource — edit in Form Designer }
 Type
   TCar = Class
   Public

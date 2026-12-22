@@ -1,0 +1,35 @@
+{
+  "format": "VertexForm",
+  "version": 2,
+  "unit": "SineWave",
+  "width": 480,
+  "height": 320,
+  "left": 80,
+  "top": 60,
+  "form": {
+    "name": "Vertex - Sine wave",
+    "caption": "Vertex - Sine wave",
+    "left": 80,
+    "top": 60,
+    "width": 480,
+    "height": 320,
+    "client_width": 480,
+    "client_height": 320,
+    "color": ""
+  },
+  "controls": [
+    {
+      "name": "hDraw",
+      "type": "button",
+      "left": 10,
+      "top": 10,
+      "width": 100,
+      "height": 30,
+      "caption": "Draw",
+      "color": "",
+      "text_color": "",
+      "enabled": true,
+      "visible": true
+    }
+  ]
+}

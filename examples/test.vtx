@@ -1,0 +1,25 @@
+Import "vcl.vtx";
+{$FORM "test.vform"}  { layout resource — edit in Form Designer }
+Var
+hLabel: HWND;
+hEdit: HWND;
+hBtn: HWND;
+Proc OnBtn(hCtrl: HWND);
+Run
+ShowMessage(GetText(hEdit), "You typed:");
+Stop;
+Enter EditDemo;
+Run
+Window(360, 180, 120, 120);
+SetWindowTitle("Vertex App");
+hLabel <- Label(MainWindow, 280, 20, 30, 20);
+SetText(hLabel, "Name:");
+hEdit <- Edit(MainWindow, 220, 28, 30, 50);
+SetText(hEdit, "Type something...");
+hBtn <- Button(MainWindow, 120, 36, 120, 100);
+SetText(hBtn, "OK");
+OnClick(@OnBtn);
+ApplyVForm("test.vform");
+RunApp();
+Stop
+Exit.

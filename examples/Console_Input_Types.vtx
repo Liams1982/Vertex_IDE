@@ -1,0 +1,22 @@
+{ Input reads one line and converts it to the type of the variable. }
+Var
+  name: String;
+  age: Integer;
+  height: Real;
+  student: Boolean;
+  grade: Char;
+
+Enter InputTypes;
+Run
+  Print("Name?");           Input(name);
+  Print("Age?");            Input(age);
+  Print("Height in m?");    Input(height);
+  Print("Student (yes/no)?"); Input(student);
+  Print("Grade letter?");   Input(grade);
+
+  Print(name, " is ", age, " years old and ", height, " m tall.");
+  If student And (age < 30) Then
+    Print("Young student, grade ", grade);
+  Print("Half of the age: ", age / 2, "   integer half: ", age Div 2);
+Stop
+Exit.

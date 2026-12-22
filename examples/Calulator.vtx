@@ -3,6 +3,7 @@
 {----------------------------------------------------------------------------}
 Import "vcl.vtx";
 
+{$FORM "Calulator.vform"}  { layout resource — edit in Form Designer }
 Enter Calculator;
 
 Var
@@ -225,6 +226,7 @@ Run
   ClearDisplay <- 1;
   HasDecimal <- 0;
   OnClick(@OnControlClick);
+  ApplyVForm("Calulator.vform");
   RunApp();
 Stop
 Exit.

@@ -1,0 +1,42 @@
+{----------------------------------------------------------------------------}
+{ Vertex bench – pure Vertex loop (no Asm in this file)                      }
+{ Timer + TouchInt live in console.vtx                                       }
+{ Compile: CONSOLE                                                           }
+{----------------------------------------------------------------------------}
+Import "console.vtx";
+
+Enter BenchCounter;
+
+Var
+  i: Integer;
+  n: Integer;
+  sum: Integer;
+  t0: Integer;
+  t1: Integer;
+  ms: Integer;
+  s: String;
+
+Run
+  n <- 100000000;
+  sum <- 0;
+  Print("Vertex counter start, n = ", n);
+
+  t0 <- NowMs();
+
+  i <- 0;
+  While i < n Do
+  Run
+    sum <- sum + 1;
+    sum <- TouchInt(sum);
+    i <- i + 1;
+  Stop;
+
+  t1 <- NowMs();
+  ms <- ElapsedMs(t0, t1);
+
+  Print("Vertex counter done. sum = ", sum);
+  Print("Elapsed ms (system clock) = ", ms);
+  Print("Press Enter...");
+  Input(s);
+Stop
+Exit.

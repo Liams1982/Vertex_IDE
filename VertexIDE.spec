@@ -1,16 +1,27 @@
 # -*- mode: python ; coding: utf-8 -*-
-
+# Build:  pyinstaller --clean VertexIDE.spec      (or just run build_exe.bat)
 
 a = Analysis(
-    ['vertex_ide.py'],
+    ['IDE.py'],
     pathex=[],
     binaries=[],
-    datas=[('vcl.vtx', '.'), ('logo.jpg', '.'), ('icone.ico', '.'), ('documentation.pdf', '.'), ('vertexc.exe', '.')],
-    hiddenimports=[],
+    datas=[
+        ('logo.jpg', '.'),
+        ('icone.ico', '.'),
+        ('icone.png', '.'),
+    ],
+    hiddenimports=[
+        'PIL',
+        'PIL.Image',
+        'PIL.ImageTk',
+        'PIL._tkinter_finder',
+        'PIL.ImageDraw',
+        'PIL.ImageFont',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=['numpy', 'scipy', 'pandas', 'matplotlib', 'IPython', 'pytest', 'setuptools'],
     noarchive=False,
     optimize=0,
 )
@@ -26,8 +37,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
-    upx_exclude=[],
+    upx=False,                # UPX-packed EXEs trigger more antivirus false positives
     runtime_tmpdir=None,
     console=False,
     disable_windowed_traceback=False,
